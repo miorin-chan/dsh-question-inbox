@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "侧栏待答复",
+    "description": "在侧栏中控台汇总待答复的提问和待审阅的计划，点击条目回到来源会话处理。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}
