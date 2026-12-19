@@ -21,6 +21,7 @@ interface Item {
   interactive: true
   ariaHasPopup?: 'dialog'
   active?: boolean
+  sessionId?: string
 }
 
 type Listener = () => void
@@ -90,7 +91,7 @@ export function createSource(ctx: Context, drafts: Drafts) {
         const hint = progress?.status === 'sending' ? t('sending') : progress?.dirty ? t('draft') : ''
         return { id, title, subtitle, kindLabel, timestamp: entry.timestamp, meta: hint ? `${hint} · ${meta}` : meta,
           ...(popup && { ariaHasPopup: 'dialog', active: panels.active() === p }),
-          urgency: 'attention', tone: popup ? 'brand' : 'warn', interactive: true,
+          urgency: 'attention', tone: popup ? 'brand' : 'warn', interactive: true, sessionId: p.sessionId,
           tooltip: `${title}\n${t(popup ? 'answer' : 'openSession')} · ${subtitle}` }
       })
       if (visible.size && timer === undefined) timer = setInterval(publish, 15000)
