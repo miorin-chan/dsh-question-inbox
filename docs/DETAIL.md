@@ -1,1 +1,1 @@
-![Open a question in its original session from Activity hub](preview.svg)
+![A question in Activity hub opens the answer panel with a list of choices](preview.svg)

@@ -6,6 +6,7 @@ import { StateDot } from '@deepseek-ai/dsh-client-ui-primitives'
 import { KnobRow, KnobsPanel } from '@miorin/dsh-plugin-knobs-ui'
 import { LABELS, NS } from './locale.js'
 import { createSource, type Source } from './source.js'
+import { createDrafts } from './draft.js'
 
 export const inject = ['locale', 'slots', 'sessions', 'uiSession', 'uiWorkspace']
 const HUB = 'sidebarActivityHub'
@@ -24,6 +25,7 @@ function supportsConditions(value: unknown): value is ConditionalHub {
 
 export function apply(ctx: Context) {
   ctx.effect(() => ctx.locale.register(NS, LABELS), `${NS}: locale`)
+  const drafts = createDrafts()
 
   // Keep the detail row absent in normal operation, including when embedded in an Atlas bundle.
   let stopNotice: (() => void) | undefined
@@ -50,7 +52,7 @@ export function apply(ctx: Context) {
         notice('upgrade')
         return () => notice('enable')
       }
-      const feed = createSource(ctx)
+      const feed = createSource(ctx, drafts)
       let unregister: () => void
       try {
         unregister = hub.registerConditionalSource(feed.source, ['dsh-approval-inbox'])

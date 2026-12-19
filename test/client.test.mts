@@ -34,8 +34,8 @@ function card(sessionId, kind = 'question', channel = 'waterfall') {
   return {
     ...store({ closed: false, channel }), kind, sessionId, key: 'repeat',
     questions: kind === 'plan-review'
-      ? [{ question: 'Review?', detail: '# Example plan\n\nDetails', intent: { kind: 'plan-review' } }]
-      : [{ question: 'Which one?' }, { question: 'Why?' }],
+      ? [{ id: 'p', question: 'Review?', detail: '# Example plan\n\nDetails', intent: { kind: 'plan-review' } }]
+      : [{ id: 'choice', question: 'Which one?' }, { id: 'why', question: 'Why?' }],
     answer: () => assert.fail('native interaction only'), dismiss: () => assert.fail('native interaction only'),
   }
 }
@@ -60,9 +60,15 @@ function fixture(t) {
     slots: {
       inject: (_, install) => install(),
       register(opts, render) {
+        if (opts.name === 'conversation.composer') {
+          assert.ok(opts.priority < 0)
+          assert.equal(slots.has(opts.name), false)
+          slots.set(opts.name, opts.select)
+          return () => slots.delete(opts.name)
+        }
         assert.equal(opts.name, 'plugins.bundle.config')
         assert.equal(opts.key, `@miorin/${ns}`)
-        assert.equal(slots.size, 0)
+        assert.equal(slots.has(opts.name), false)
         slots.set(opts.name, render)
         return () => slots.delete(opts.name)
       },
@@ -104,8 +110,8 @@ function fixture(t) {
     assert.equal(slots.size, 0)
   })
   const publish = (...items) => pending.set(new Map(items.map(item => [item.sessionId, item])))
-  const activate = id => source.onActivate(id, { closePopover() { actions.push('close') } })
-  return { connect, disconnect, pending, sessions, locale, notice, actions, activate, publish, hub }
+  const activate = id => source.onActivate(id, { rowElement: {}, closePopover() { actions.push('close') } })
+  return { connect, disconnect, pending, sessions, locale, notice, actions, activate, publish, hub, slots }
 }
 
 test('unavailable and incompatible hubs show setup guidance without subscribing or touching the composer', t => {
@@ -121,13 +127,22 @@ test('unavailable and incompatible hubs show setup guidance without subscribing 
   assert.equal(f.notice(), undefined)
 })
 
-test('a batch contributes one row, plans prefer the first line, clicks open only the original session', t => {
+test('only ordinary batches open an anchored panel, plans navigate to their original session', t => {
   const f = fixture(t)
   const q = card('a'), plan = card('b', 'plan-review', 'rpc')
   f.publish(q, plan)
-  const { items } = f.connect()
+  const { items, keepMounted } = f.connect()
   assert.equal(q.listeners.size, 0)
+  assert.equal(f.slots.has('conversation.composer'), false)
   items.subscribe(() => {})
+  const select = f.slots.get('conversation.composer')
+  assert.equal(select({ sessionId: 'a', pendingInteraction: q }), q)
+  for (const p of [plan, { ...q, review: [] }, { ...q, questions: [{ id: 'x', question: '?', intent: { kind: 'approval' } }] },
+    { ...q, questions: [...q.questions, { id: 'x', question: '?', intent: { kind: 'future' } }] },
+    { ...q, questions: [{ id: 'x', question: '?', intent: { kind: 'plan-review' } }] }]) {
+    assert.equal(select({ sessionId: p.sessionId, pendingInteraction: p }), null)
+  }
+  assert.equal(select({ sessionId: 'b', pendingInteraction: q }), null)
   const rows = items.getSnapshot()
   assert.deepEqual(rows.map(r => [r.title, r.kindLabel, r.subtitle, r.meta]), [
     ['Which one?', '提问', 'Alpha', '刚刚'], ['Example plan', '计划审阅', 'b', '刚刚'],
@@ -138,12 +153,18 @@ test('a batch contributes one row, plans prefer the first line, clicks open only
     assert.equal(row.interactive, true)
     f.activate(row.id)
   }
-  assert.deepEqual(f.actions, ['close', 'a', 'close', 'b'])
+  assert.equal(rows[0].ariaHasPopup, 'dialog')
+  assert.equal(rows[1].ariaHasPopup, undefined)
+  assert.equal(keepMounted.getSnapshot(), true)
+  assert.equal(items.getSnapshot()[0].active, true)
+  assert.deepEqual(f.actions, ['close', 'b'])
   f.sessions.set({ byId: { b: { displayTitle: 'Beta' } } })
   f.locale.set('en')
   assert.equal(items.getSnapshot()[1].tooltip, 'Example plan\nOpen original session · Beta')
   assert.equal(items.getSnapshot()[1].kindLabel, 'Plan review')
   f.disconnect()
+  assert.equal(keepMounted.getSnapshot(), false)
+  assert.equal(f.slots.has('conversation.composer'), false)
   assert.equal(q.listeners.size + plan.listeners.size, 0)
 })
 
@@ -178,6 +199,7 @@ test('only first and last subscribers start and stop the feed, stale callbacks c
   off(); off()
   assert.equal(q.listeners.size, 1)
   second()
+  assert.equal(f.slots.has('conversation.composer'), false)
   assert.equal(q.listeners.size + f.sessions.listeners.size + f.pending.listeners.size + f.locale.listeners.size, 0)
   assert.deepEqual(items.getSnapshot(), [])
   f.publish(replacement)

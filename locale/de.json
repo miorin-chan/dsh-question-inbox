@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Offene Fragen",
-    "description": "Öffne Fragen und Planprüfungen über die Aktivitätszentrale und antworte in der ursprünglichen Sitzung.",
+    "description": "Beantworte Fragen über die Aktivitätszentrale oder den Hinweis unter dem Nachrichtenfeld. Öffne die Frage erneut, um den Entwurf fortzusetzen. Pläne prüfst du in der ursprünglichen Sitzung.",
     "detail": "docs/DETAIL.de.md"
   }
 }

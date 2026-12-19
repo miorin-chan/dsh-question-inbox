@@ -1,1 +1,1 @@
-![Eine Frage aus der Aktivitätszentrale in der ursprünglichen Sitzung öffnen](preview.svg)
+![Eine Frage in der Aktivitätszentrale öffnet das Antwortfenster mit den Auswahlmöglichkeiten](preview.svg)

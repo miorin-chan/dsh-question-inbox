@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Preguntas pendientes",
-    "description": "Abre las preguntas y los planes pendientes desde el Centro de actividad y responde en la sesión de origen.",
+    "description": "Responde desde el Centro de actividad o el aviso bajo el editor de mensajes. Vuelve a abrir la pregunta para retomar el borrador. Los planes se revisan en la sesión de origen.",
     "detail": "docs/DETAIL.es.md"
   }
 }

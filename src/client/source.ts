@@ -5,6 +5,8 @@ import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { PendingQuestion } from '@deepseek-ai/dsh-client-ui-user-questions/client'
 import { extractMarkdownPlainText } from '@deepseek-ai/dsh-client-ui-primitives'
 import { NS } from './locale.js'
+import { ordinary, type Drafts } from './draft.js'
+import { createPanels, type Activation, type Overlay } from './view.js'
 
 interface Item {
   id: string
@@ -17,6 +19,8 @@ interface Item {
   urgency: 'attention'
   tone: 'warn'
   interactive: true
+  ariaHasPopup?: 'dialog'
+  active?: boolean
 }
 
 type Listener = () => void
@@ -25,7 +29,9 @@ export interface Source {
   order: number
   subscribeWhen: 'always'
   items: { getSnapshot(): readonly Item[], subscribe(fn: Listener): () => void }
-  onActivate(id: string, context: { closePopover(): void }): void
+  onActivate(id: string, context: Activation): void
+  keepMounted: { getSnapshot(): boolean, subscribe(fn: Listener): () => void }
+  renderOverlay(overlay: Overlay): React.ReactNode
 }
 
 function supported(p: PendingQuestion) {
@@ -50,7 +56,7 @@ function titleOf(p: PendingQuestion) {
 interface Entry { id: string, title: string, timestamp: number }
 
 /** One registration may be suppressed and resumed repeatedly. No live feed during suppression. */
-export function createSource(ctx: Context) {
+export function createSource(ctx: Context, drafts: Drafts) {
   let nextId = 0
   let disposed = false
   let snapshot: Item[] = []
@@ -58,6 +64,7 @@ export function createSource(ctx: Context) {
   const known = new WeakMap<PendingQuestion, Entry>()
   const visible = new Map<string, PendingQuestion>()
   let stop: (() => void) | undefined
+  const panels = createPanels(ctx, drafts)
 
   function start() {
     const pending = ctx.uiSession.pendingInteractions
@@ -78,8 +85,13 @@ export function createSource(ctx: Context) {
         const minutes = Math.floor((now - entry.timestamp) / 60000)
         const meta = minutes < 1 ? t('justNow') : minutes < 60 ? t('minutes', { count: minutes })
           : t('hours', { count: Math.floor(minutes / 60) })
-        return { id, title, subtitle, kindLabel, timestamp: entry.timestamp, meta,
-          urgency: 'attention', tone: 'warn', interactive: true, tooltip: `${title}\n${t('openSession')} · ${subtitle}` }
+        const popup = ordinary(p)
+        const progress = popup ? drafts(p).getSnapshot() : undefined
+        const hint = progress?.status === 'sending' ? t('sending') : progress?.dirty ? t('draft') : ''
+        return { id, title, subtitle, kindLabel, timestamp: entry.timestamp, meta: hint ? `${hint} · ${meta}` : meta,
+          ...(popup && { ariaHasPopup: 'dialog', active: panels.active() === p }),
+          urgency: 'attention', tone: 'warn', interactive: true,
+          tooltip: `${title}\n${t(popup ? 'answer' : 'openSession')} · ${subtitle}` }
       })
       if (visible.size && timer === undefined) timer = setInterval(publish, 15000)
       if (!visible.size && timer !== undefined) { clearInterval(timer); timer = undefined }
@@ -101,15 +113,28 @@ export function createSource(ctx: Context) {
           || !supported(p) || p.getSnapshot().closed) continue
         if (!watches.has(p)) {
           // Cards can be published before their answer channel attaches. Ignore pure countdown updates.
+          const draft = ordinary(p) ? drafts(p) : undefined
+          draft?.reconcile()
+          let previous = draft?.getSnapshot()
+          const unwatchDraft = draft?.subscribe(() => {
+            const next = draft.getSnapshot()
+            const changed = previous?.dirty !== next.dirty || previous?.status !== next.status
+            previous = next
+            if (changed) refresh()
+          })
           const unsubscribe = p.subscribe(() => {
             if (!live || !watches.has(p)) return
+            draft?.reconcile()
             const entry = known.get(p)
-            if (p.getSnapshot().closed || !supported(p) || ready(p) !== (!!entry && visible.has(entry.id))) refresh()
+            const status = draft?.getSnapshot().status
+            const show = ready(p) && status !== 'sent' && status !== 'cancelled'
+            if (p.getSnapshot().closed || !supported(p) || show !== (!!entry && visible.has(entry.id))) refresh()
           })
-          watches.set(p, unsubscribe)
+          watches.set(p, () => { unwatchDraft?.(); unsubscribe() })
         }
         let entry = known.get(p)
-        if (!ready(p)) {
+        const status = ordinary(p) ? drafts(p).getSnapshot().status : undefined
+        if (!ready(p) || status === 'sent' || status === 'cancelled') {
           if (entry) visible.delete(entry.id)
           continue
         }
@@ -122,7 +147,8 @@ export function createSource(ctx: Context) {
       publish()
     }
 
-    const stops = [pending.subscribe(refresh), ctx.sessions.list.subscribe(publish), ctx.locale.subscribe(publish)]
+    const stops = [pending.subscribe(refresh), ctx.sessions.list.subscribe(publish), ctx.locale.subscribe(publish),
+      panels.keepMounted.subscribe(publish), panels.mount()]
     refresh()
     return () => {
       live = false
@@ -137,6 +163,8 @@ export function createSource(ctx: Context) {
 
   const source: Source = {
     id: NS, order: 10, subscribeWhen: 'always',
+    keepMounted: panels.keepMounted,
+    renderOverlay: panels.renderOverlay,
     items: {
       getSnapshot: () => snapshot,
       subscribe(fn) {
@@ -151,10 +179,11 @@ export function createSource(ctx: Context) {
         }
       },
     },
-    onActivate(id, { closePopover }) {
+    onActivate(id, context) {
       const p = visible.get(id)
       if (!p || ctx.uiSession.pendingInteractions.getSnapshot().get(p.sessionId) !== p || !supported(p) || !ready(p)) return
-      closePopover()
+      if (ordinary(p)) return panels.open(p, context)
+      context.closePopover()
       ctx.uiWorkspace.openSession(p.sessionId)
     },
   }

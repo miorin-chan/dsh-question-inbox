@@ -1,1 +1,1 @@
-![Ouvrir une question du Centre d’activité dans sa session d’origine](preview.svg)
+![Une question du Centre d’activité ouvre le panneau des réponses possibles](preview.svg)

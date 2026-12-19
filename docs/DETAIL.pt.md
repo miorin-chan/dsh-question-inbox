@@ -1,1 +1,1 @@
-![Abrir uma pergunta da Central de atividades na sessão de origem](preview.svg)
+![Uma pergunta da Central de atividades abre o painel com as opções de resposta](preview.svg)
