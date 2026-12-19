@@ -88,7 +88,7 @@ function Notice({ p, useDocumentPortal, ...props }: Props & { p: PendingQuestion
   const summary = [waiting(card, props.ctx.locale.bind('question')), progress.status === 'sending' ? t('sending') : progress.dirty && t('draft'),
     p.questions[progress.index].question].filter(Boolean).join(' · ')
   return <>
-    <ComposerNotice label={t('answer')} expanded={!!selected} summary={summary}
+    <ComposerNotice tone="brand" label={t('questionTag')} expanded={!!selected} summary={summary}
       onToggle={(open, anchor) => { if (open && props.current(p)) setSelected({ p, anchor }) }} />
     {selected && <Portal><AnswerPanel {...props} selected={selected} clear={() => setSelected(undefined)} /></Portal>}
   </>

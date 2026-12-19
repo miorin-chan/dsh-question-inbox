@@ -2,7 +2,7 @@
 
 [简体中文](README.zh.md)
 
-Select **Question** in Activity hub or the prompt below the current session’s message editor to open the answer panel.
+Select **Needs reply** in Activity hub or below the current session’s message editor to open the answer panel.
 When a question arrives, the editor stays in place and you can keep typing.
 
 ## Answer questions

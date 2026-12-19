@@ -3,7 +3,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-slots'
 export const NS = 'dsh-question-inbox'
 export const LABELS = {
   en: {
-    inbox: 'Question inbox', questionTag: 'Question', planTag: 'Plan review', openSession: 'Open original session',
+    inbox: 'Question inbox', questionTag: 'Needs reply', planTag: 'Plan review', openSession: 'Open original session',
     answer: 'Answer questions', single: 'Single choice', multiple: 'Multiple choice', draft: 'Draft', close: 'Collapse',
     submit: 'Submit answers', skipEnd: 'Skip and submit', sending: 'Submitting…', saved: 'Sent',
     failed: 'Couldn’t submit your answers. Try again.', expired: 'This set of questions has ended or been replaced.',
@@ -13,7 +13,7 @@ export const LABELS = {
     enable: 'Enable Activity hub', upgrade: 'Update Activity hub', native: 'You can still respond in each original session.',
   },
   zh: {
-    inbox: '侧栏待答复', questionTag: '提问', planTag: '计划审阅', openSession: '打开来源会话',
+    inbox: '侧栏待答复', questionTag: '待回答', planTag: '计划审阅', openSession: '打开来源会话',
     answer: '回答问题', single: '单选', multiple: '多选', draft: '有草稿', close: '收起',
     submit: '提交回答', skipEnd: '跳过并提交', sending: '正在提交…', saved: '已发送',
     failed: '提交失败，请重试。', expired: '这组问题已结束或已被替换。', unavailable: '暂时无法提交，请稍候。',
@@ -22,7 +22,7 @@ export const LABELS = {
     enable: '请启用「侧栏中控台」', upgrade: '请升级「侧栏中控台」', native: '仍可在各来源会话的原生卡片中答复。',
   },
   ja: {
-    inbox: '回答待ち', questionTag: '質問', planTag: '計画の確認', openSession: '元のセッションを開く',
+    inbox: '回答待ち', questionTag: '回答待ち', planTag: '計画の確認', openSession: '元のセッションを開く',
     answer: '質問に回答', single: '単一選択', multiple: '複数選択', draft: '下書きあり', close: '折りたたむ',
     submit: '回答を送信', skipEnd: 'スキップして送信', sending: '送信中…', saved: '送信済み',
     failed: '送信できませんでした。もう一度お試しください。', expired: 'この質問は終了したか、別の質問に置き換えられました。',
@@ -31,7 +31,7 @@ export const LABELS = {
     enable: 'アクティビティハブを有効にしてください', upgrade: 'アクティビティハブを更新してください', native: '元のセッションで引き続き回答できます。',
   },
   de: {
-    inbox: 'Offene Fragen', questionTag: 'Frage', planTag: 'Planprüfung', openSession: 'Ursprüngliche Sitzung öffnen',
+    inbox: 'Offene Fragen', questionTag: 'Offene Frage', planTag: 'Planprüfung', openSession: 'Ursprüngliche Sitzung öffnen',
     answer: 'Fragen beantworten', single: 'Einfachauswahl', multiple: 'Mehrfachauswahl', draft: 'Entwurf', close: 'Einklappen',
     submit: 'Antworten senden', skipEnd: 'Überspringen und senden', sending: 'Wird gesendet…', saved: 'Gesendet',
     failed: 'Senden fehlgeschlagen. Versuche es erneut.', expired: 'Diese Fragerunde ist beendet oder wurde ersetzt.',
@@ -41,7 +41,7 @@ export const LABELS = {
     enable: 'Aktivitätszentrale aktivieren', upgrade: 'Aktivitätszentrale aktualisieren', native: 'Du kannst weiterhin in der ursprünglichen Sitzung antworten.',
   },
   es: {
-    inbox: 'Preguntas pendientes', questionTag: 'Pregunta', planTag: 'Revisar plan', openSession: 'Abrir sesión de origen',
+    inbox: 'Preguntas pendientes', questionTag: 'Por responder', planTag: 'Revisar plan', openSession: 'Abrir sesión de origen',
     answer: 'Responder preguntas', single: 'Opción única', multiple: 'Selección múltiple', draft: 'Borrador', close: 'Contraer',
     submit: 'Enviar respuestas', skipEnd: 'Omitir y enviar', sending: 'Enviando…', saved: 'Enviado',
     failed: 'No se han podido enviar las respuestas. Inténtalo de nuevo.', expired: 'Este grupo de preguntas ha finalizado o se ha sustituido.',
@@ -51,7 +51,7 @@ export const LABELS = {
     enable: 'Activa el Centro de actividad', upgrade: 'Actualiza el Centro de actividad', native: 'Puedes responder en la sesión de origen.',
   },
   fr: {
-    inbox: 'Questions en attente', questionTag: 'Question', planTag: 'Revue du plan', openSession: 'Ouvrir la session d’origine',
+    inbox: 'Questions en attente', questionTag: 'À répondre', planTag: 'Revue du plan', openSession: 'Ouvrir la session d’origine',
     answer: 'Répondre aux questions', single: 'Choix unique', multiple: 'Choix multiple', draft: 'Brouillon', close: 'Réduire',
     submit: 'Envoyer les réponses', skipEnd: 'Passer et envoyer', sending: 'Envoi en cours…', saved: 'Envoyé',
     failed: 'Échec de l’envoi. Réessayez.', expired: 'Cette série de questions est terminée ou a été remplacée.',
@@ -61,7 +61,7 @@ export const LABELS = {
     enable: 'Activer le Centre d’activité', upgrade: 'Mettre à jour le Centre d’activité', native: 'Vous pouvez toujours répondre dans la session d’origine.',
   },
   pt: {
-    inbox: 'Perguntas pendentes', questionTag: 'Pergunta', planTag: 'Revisar plano', openSession: 'Abrir sessão de origem',
+    inbox: 'Perguntas pendentes', questionTag: 'A responder', planTag: 'Revisar plano', openSession: 'Abrir sessão de origem',
     answer: 'Responder às perguntas', single: 'Escolha única', multiple: 'Seleção múltipla', draft: 'Rascunho', close: 'Recolher',
     submit: 'Enviar respostas', skipEnd: 'Pular e enviar', sending: 'Enviando…', saved: 'Enviado',
     failed: 'Não foi possível enviar as respostas. Tente novamente.', expired: 'Este grupo de perguntas foi encerrado ou substituído.',
@@ -71,7 +71,7 @@ export const LABELS = {
     enable: 'Ative a Central de atividades', upgrade: 'Atualize a Central de atividades', native: 'Você ainda pode responder na sessão de origem.',
   },
   ru: {
-    inbox: 'Вопросы без ответа', questionTag: 'Вопрос', planTag: 'Проверка плана', openSession: 'Открыть исходный сеанс',
+    inbox: 'Вопросы без ответа', questionTag: 'Нужен ответ', planTag: 'Проверка плана', openSession: 'Открыть исходный сеанс',
     answer: 'Ответить на вопросы', single: 'Один вариант', multiple: 'Несколько вариантов', draft: 'Черновик', close: 'Свернуть',
     submit: 'Отправить ответы', skipEnd: 'Пропустить и отправить', sending: 'Отправка…', saved: 'Отправлено',
     failed: 'Не удалось отправить ответы. Попробуйте ещё раз.', expired: 'Эта группа вопросов закрыта или заменена.',

@@ -17,7 +17,7 @@ interface Item {
   meta: string
   tooltip: string
   urgency: 'attention'
-  tone: 'warn'
+  tone: 'brand' | 'warn'
   interactive: true
   ariaHasPopup?: 'dialog'
   active?: boolean
@@ -90,7 +90,7 @@ export function createSource(ctx: Context, drafts: Drafts) {
         const hint = progress?.status === 'sending' ? t('sending') : progress?.dirty ? t('draft') : ''
         return { id, title, subtitle, kindLabel, timestamp: entry.timestamp, meta: hint ? `${hint} · ${meta}` : meta,
           ...(popup && { ariaHasPopup: 'dialog', active: panels.active() === p }),
-          urgency: 'attention', tone: 'warn', interactive: true,
+          urgency: 'attention', tone: popup ? 'brand' : 'warn', interactive: true,
           tooltip: `${title}\n${t(popup ? 'answer' : 'openSession')} · ${subtitle}` }
       })
       if (visible.size && timer === undefined) timer = setInterval(publish, 15000)

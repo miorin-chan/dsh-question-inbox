@@ -95,6 +95,9 @@ async function mount(t) {
 test('arrival preserves chat selection, labels work, Escape and outside clicks retain the same draft across entry points', async t => {
   const f = await mount(t)
   assert.equal(document.activeElement, f.message)
+  assert.equal(element('.diu-notice button').style.color, 'var(--dsw-alias-brand-primary)')
+  assert.equal(element('.diu-notice .diu-tag').textContent, '待回答')
+  assert.equal(f.source.items.getSnapshot()[0].kindLabel, element('.diu-notice .diu-tag').textContent)
   assert.deepEqual(f.actions, [])
   await f.openRow()
   assert.equal(document.activeElement.tagName, 'H2')

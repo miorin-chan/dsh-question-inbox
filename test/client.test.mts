@@ -145,11 +145,11 @@ test('only ordinary batches open an anchored panel, plans navigate to their orig
   assert.equal(select({ sessionId: 'b', pendingInteraction: q }), null)
   const rows = items.getSnapshot()
   assert.deepEqual(rows.map(r => [r.title, r.kindLabel, r.subtitle, r.meta]), [
-    ['Which one?', '提问', 'Alpha', '刚刚'], ['Example plan', '计划审阅', 'b', '刚刚'],
+    ['Which one?', '待回答', 'Alpha', '刚刚'], ['Example plan', '计划审阅', 'b', '刚刚'],
   ])
+  assert.deepEqual(rows.map(row => row.tone), ['brand', 'warn'])
   for (const row of rows) {
     assert.equal(row.urgency, 'attention')
-    assert.equal(row.tone, 'warn')
     assert.equal(row.interactive, true)
     f.activate(row.id)
   }
