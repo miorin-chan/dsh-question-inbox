@@ -101,6 +101,7 @@ test('arrival preserves chat selection, labels work, Escape and outside clicks r
   assert.deepEqual(f.actions, [])
   await f.openRow()
   assert.equal(document.activeElement.tagName, 'H2')
+  assert.equal(element('dialog').hasAttribute('data-drawer'), false)
   assert.equal(element('dialog p').textContent, '详情')
   assert.equal(element('input').checked, true)
   await click('label small')
@@ -119,6 +120,7 @@ test('arrival preserves chat selection, labels work, Escape and outside clicks r
   assert.equal(document.activeElement.id, 'row')
   await click('.diu-notice button')
   assert.equal(element('dialog').parentElement, document.body)
+  assert.equal(element('dialog').dataset.drawer, 'brand')
   assert.equal(element('dialog textarea').value, '自填\n内容')
   assert.equal(element('label:last-child input').checked, true)
   await click('[data-primary]') // synthetic clicks never submit
