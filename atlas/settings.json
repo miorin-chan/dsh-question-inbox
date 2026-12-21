@@ -5,6 +5,7 @@
     {
       "id": "inbox",
       "control": "switch",
+      "group": "@miorin/dsh-atlas-profile#notify",
       "title": {
         "de": "Offene Fragen",
         "en": "Question inbox",
