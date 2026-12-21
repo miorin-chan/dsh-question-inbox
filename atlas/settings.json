@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "owner": "@miorin/dsh-question-inbox",
+  "items": [
+    {
+      "id": "inbox",
+      "control": "switch",
+      "title": {
+        "de": "Offene Fragen",
+        "en": "Question inbox",
+        "es": "Preguntas pendientes",
+        "fr": "Questions en attente",
+        "ja": "回答待ち",
+        "pt": "Perguntas pendentes",
+        "ru": "Вопросы без ответа",
+        "zh": "侧栏待答复"
+      },
+      "joins": [
+        "@miorin/dsh-activity-hub#inbox"
+      ],
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "de": "Ein",
+            "en": "On",
+            "es": "Activado",
+            "fr": "Activé",
+            "ja": "オン",
+            "pt": "Ativado",
+            "ru": "Вкл.",
+            "zh": "开启"
+          },
+          "target": { "enabled": true },
+          "requires": [
+            {
+              "item": "@miorin/dsh-activity-hub#surface",
+              "option": "on"
+            }
+          ]
+        },
+        {
+          "id": "off",
+          "label": {
+            "de": "Aus",
+            "en": "Off",
+            "es": "Desactivado",
+            "fr": "Désactivé",
+            "ja": "オフ",
+            "pt": "Desativado",
+            "ru": "Выкл.",
+            "zh": "关闭"
+          },
+          "target": { "enabled": false }
+        }
+      ]
+    }
+  ]
+}
