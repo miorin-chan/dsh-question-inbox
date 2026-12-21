@@ -25,8 +25,7 @@ DSH also handles permission requests and past answers.
 
 ## Installation
 
-Built for DeepSeek Harness 0.3.0-rc.4 with the built-in question UI and an Activity hub (`@miorin/dsh-activity-hub`)
-that supports conditional sources.
+Requires the built-in question UI and an Activity hub (`@miorin/dsh-activity-hub`) that supports conditional sources.
 
 For source builds, run `pnpm install --frozen-lockfile` in `../../packages/dsh-interaction-ui` first,
 then run the same command in this checkout.
