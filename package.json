@@ -1,7 +1,6 @@
 {
   "name": "@miorin/dsh-question-inbox",
   "version": "0.1.0",
-  "private": true,
   "license": "MIT",
   "description": "Answer ordinary questions in Activity hub, resume drafts, and open plan reviews in the original session.",
   "type": "module",
@@ -84,5 +83,17 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "5.7.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/miorin-chan/dsh-question-inbox.git"
+  },
+  "homepage": "https://github.com/miorin-chan/dsh-question-inbox#readme",
+  "bugs": {
+    "url": "https://github.com/miorin-chan/dsh-question-inbox/issues"
   }
 }
