@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "Perguntas pendentes",
-    "description": "Responda pela Central de atividades ou pelo aviso abaixo do campo de mensagem. Reabra a pergunta para retomar o rascunho. Os planos são revisados na sessão de origem.",
-    "detail": "docs/DETAIL.pt.md"
+    "description": "Responda às perguntas do agente pela Central de atividades ou pelo aviso abaixo do campo de mensagem, sem perder o que está digitando."
   }
 }

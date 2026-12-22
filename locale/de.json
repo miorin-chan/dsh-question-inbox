@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "Offene Fragen",
-    "description": "Beantworte Fragen über die Aktivitätszentrale oder den Hinweis unter dem Nachrichtenfeld. Öffne die Frage erneut, um den Entwurf fortzusetzen. Pläne prüfst du in der ursprünglichen Sitzung.",
-    "detail": "docs/DETAIL.de.md"
+    "description": "Beantworten Sie Fragen des Agenten über die Aktivitätszentrale oder den Hinweis unter dem Eingabefeld, ohne Ihre Eingabe zu unterbrechen."
   }
 }

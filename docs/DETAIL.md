@@ -1,1 +1,1 @@
-![A question in Activity hub opens the answer panel with a list of choices](preview.svg)
+![A question opened from Activity hub with its choices](preview.svg)

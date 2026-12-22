@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Question inbox",
-    "description": "Answer questions from Activity hub or the prompt below the message editor. Reopen a question to resume your draft. Plan reviews open in the original session.",
+    "description": "Answer the agent’s questions from Activity hub or the prompt below the message field, without leaving what you are typing.",
     "detail": "docs/DETAIL.md"
   }
 }

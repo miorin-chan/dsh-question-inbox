@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "Preguntas pendientes",
-    "description": "Responde desde el Centro de actividad o el aviso bajo el editor de mensajes. Vuelve a abrir la pregunta para retomar el borrador. Los planes se revisan en la sesión de origen.",
-    "detail": "docs/DETAIL.es.md"
+    "description": "Responda a las preguntas del agente desde el Centro de actividad o el aviso bajo el campo de mensaje, sin perder lo que está escribiendo."
   }
 }

@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "Questions en attente",
-    "description": "Répondez depuis le Centre d’activité ou l’avis sous la zone de message. Rouvrez la question pour reprendre votre brouillon. Les plans s’ouvrent dans la session d’origine.",
-    "detail": "docs/DETAIL.fr.md"
+    "description": "Répondez aux questions de l’agent depuis le Centre d’activité ou l’avis sous le champ de message, sans interrompre votre saisie."
   }
 }
