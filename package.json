@@ -1,6 +1,6 @@
 {
   "name": "@miorin/dsh-question-inbox",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "Answer ordinary questions in Activity hub, resume drafts, and open plan reviews in the original session.",
   "type": "module",
@@ -29,7 +29,8 @@
     "docs/DETAIL.zh.md",
     "docs/preview.svg",
     "README.zh.md",
-    "DESIGN.md"
+    "DESIGN.md",
+    "CHANGELOG.md"
   ],
   "engines": {
     "dsh": ">=0.4.0-alpha.1 <0.4.1-0"
