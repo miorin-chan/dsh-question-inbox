@@ -1,32 +1,52 @@
 import assert from 'node:assert/strict'
-import { createRequire } from 'node:module'
 import { test } from 'node:test'
+import {
+  assertEightLocaleParity,
+  createObservableSource,
+  createTestContext,
+  loadClientBundle,
+} from '@miorin/dsh-plugin-test-kit'
 
-let registration
-const require = createRequire(import.meta.url)
-globalThis.window = { __ModuleLoader__: { load(entry) { registration = entry } } }
-await import('../client.js')
 const ns = 'dsh-question-inbox'
-assert.equal(registration.id, `@miorin/${ns}`)
-const plugin = registration.factory(id => {
-  if (id === '@deepseek-ai/dsh-client-ui-primitives') return {
+const bundle = loadClientBundle(new URL('../client.js', import.meta.url), {
+  expectedId: `@miorin/${ns}`,
+  primitiveOverrides: {
     StateDot: () => null,
-    extractMarkdownPlainText(detail, options) {
+    extractMarkdownPlainText(detail: string, options: unknown) {
       assert.deepEqual(options, { mode: 'first-line' })
       return detail.split('\n')[0].replace(/^# /, '')
     },
-  }
-  assert.ok(['react', 'react/jsx-runtime'].includes(id), `unexpected runtime dependency ${id}`)
-  return require(id)
+  },
 })
+const { plugin } = bundle
+for (const mod of bundle.requiredModules) {
+  assert.ok(['react', 'react/jsx-runtime', '@deepseek-ai/dsh-client-ui-primitives'].includes(mod), `unexpected runtime dependency ${mod}`)
+}
 
-function store(initial) {
-  let value = initial
-  const listeners = new Set()
+function trackSubscribe(target: { subscribe(fn: () => void): () => void }) {
+  const listeners = new Set<() => void>()
+  const baseSubscribe = target.subscribe.bind(target)
+  target.subscribe = (fn: () => void) => {
+    listeners.add(fn)
+    const stop = baseSubscribe(fn)
+    return () => {
+      listeners.delete(fn)
+      stop()
+    }
+  }
+  return listeners
+}
+
+function store<T>(initial: T) {
+  const source = createObservableSource(initial)
+  const listeners = trackSubscribe(source)
   return {
-    listeners, getSnapshot: () => value,
-    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
-    set(next) { value = next; for (const notify of listeners) notify() },
+    getSnapshot: source.getSnapshot,
+    subscribe: source.subscribe,
+    set: source.set,
+    publish: source.publish,
+    get listenerCount() { return source.listenerCount },
+    listeners,
   }
 }
 
@@ -42,45 +62,33 @@ function card(sessionId, kind = 'question', channel = 'waterfall') {
 
 function fixture(t) {
   const pending = store(new Map()), sessions = store({ byId: { a: { displayTitle: 'Alpha' } } })
-  const locale = store('zh'), effects = [], hubEffects = [], slots = new Map(), actions = []
-  let connectScope, labels, source
-  plugin.apply({
-    effect(install) { effects.push(install()) },
-    inject(names, cb) { assert.deepEqual(names, ['sidebarActivityHub']); connectScope = cb },
-    uiSession: { pendingInteractions: pending }, sessions: { list: sessions },
-    uiWorkspace: { openSession(id) { actions.push(id) } },
-    locale: {
-      ...locale,
-      register(id, values) { assert.equal(id, ns); labels = values; return () => { labels = undefined } },
-      bind(id) {
-        assert.equal(id, ns)
-        return (key, params) => labels[locale.getSnapshot()][key].replace('{count}', params?.count)
-      },
-    },
-    slots: {
-      inject: (_, install) => install(),
-      register(opts, render) {
-        if (opts.name === 'conversation.composer') {
-          assert.ok(opts.priority < 0)
-          assert.equal(slots.has(opts.name), false)
-          slots.set(opts.name, opts.select)
-          return () => slots.delete(opts.name)
-        }
-        assert.equal(opts.name, 'plugins.bundle.config')
-        assert.equal(opts.key, `@miorin/${ns}`)
-        assert.equal(slots.has(opts.name), false)
-        slots.set(opts.name, render)
-        return () => slots.delete(opts.name)
-      },
+  const actions: string[] = []
+  let source
+  const ctx = createTestContext({
+    activeLocale: 'zh',
+    services: {
+      uiSession: { pendingInteractions: pending },
+      sessions: { list: sessions },
+      uiWorkspace: { openSession(id: string) { actions.push(id) } },
     },
   })
-  assert.equal(Object.keys(labels).length, 8)
-  for (const dict of Object.values(labels)) assert.deepEqual(Object.keys(dict).sort(), Object.keys(labels.en).sort())
+  const localeListeners = trackSubscribe(ctx.locale)
+  const locale = {
+    getSnapshot: ctx.locale.getSnapshot,
+    subscribe: ctx.locale.subscribe,
+    set: (next: string) => ctx.locale.setLocale(next),
+    listeners: localeListeners,
+  }
+  plugin.apply(ctx)
+  assertEightLocaleParity(ctx.locale.getNamespace(ns))
+  const noticeEntry = ctx.slots.require('plugins.bundle.config')
+  assert.equal(noticeEntry.options.name, 'plugins.bundle.config')
+  assert.equal(noticeEntry.options.key, `@miorin/${ns}`)
   const notice = () => {
-    const render = slots.get('plugins.bundle.config')
-    if (!render) return
-    assert.equal(render({ view: 'summary' }), null)
-    return render({ view: 'page', t: key => key }).props.children.props.title
+    const entry = ctx.slots.get('plugins.bundle.config')
+    if (!entry) return
+    assert.equal(entry.component({ view: 'summary' }), null)
+    return entry.component({ view: 'page', t: (key: string) => key }).props.children.props.title
   }
   const hub = {
     version: 1,
@@ -94,20 +102,31 @@ function fixture(t) {
       return () => { source = undefined }
     },
   }
-  function connect(service = hub) {
-    connectScope({ get: name => name === 'sidebarActivityHub' ? service : undefined, effect(fn) { hubEffects.push(fn()) } })
+  const slots = {
+    has: (name: string) => ctx.slots.has(name),
+    get: (name: string) => {
+      const entry = ctx.slots.get(name)
+      if (!entry) return undefined
+      if (name === 'conversation.composer') {
+        assert.ok((entry.options.priority ?? 0) < 0)
+        return entry.options.select
+      }
+      return entry.component
+    },
+  }
+  function connect(service: unknown = hub) {
+    ctx.setService('sidebarActivityHub', service)
     return source
   }
   function disconnect() {
-    for (const stop of hubEffects.splice(0).reverse()) stop()
+    ctx.removeService('sidebarActivityHub')
     assert.equal(source, undefined)
-    assert.equal(pending.listeners.size + sessions.listeners.size + locale.listeners.size, 0)
+    assert.equal(pending.listenerCount + sessions.listenerCount + ctx.locale.listenerCount, 0)
   }
   t.after(() => {
     disconnect()
-    for (const stop of effects.reverse()) stop()
-    assert.equal(labels, undefined)
-    assert.equal(slots.size, 0)
+    ctx.disposeSync()
+    ctx.assertClean([pending, sessions])
   })
   const publish = (...items) => pending.set(new Map(items.map(item => [item.sessionId, item])))
   const activate = id => source.onActivate(id, { rowElement: {}, closePopover() { actions.push('close') } })
