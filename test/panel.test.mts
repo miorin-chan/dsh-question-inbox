@@ -77,6 +77,8 @@ async function mount(t) {
   plugin.apply(ctx)
   ctx.setService('sidebarActivityHub', {
     version: 1,
+    surface: createObservableSource({ wide: true, popoverOpen: false, dialogOpen: false, listVisible: true }),
+    registerSource() { assert.fail('legacy registration could duplicate requests') },
     registerConditionalSource(feed) {
       source = feed
       return source.items.subscribe(() => {})

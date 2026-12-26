@@ -4,36 +4,12 @@ import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { PendingQuestion } from '@deepseek-ai/dsh-client-ui-user-questions/client'
 import { extractMarkdownPlainText } from '@deepseek-ai/dsh-client-ui-primitives'
+import type { ActivityItem, ActivitySource } from '@miorin/dsh-activity-bus'
 import { NS } from './locale.js'
 import { ordinary, type Drafts } from './draft.js'
-import { createPanels, type Activation, type Overlay } from './view.js'
-
-interface Item {
-  id: string
-  title: string
-  kindLabel: string
-  subtitle: string
-  timestamp: number
-  meta: string
-  tooltip: string
-  urgency: 'attention'
-  tone: 'brand' | 'warn'
-  interactive: true
-  ariaHasPopup?: 'dialog'
-  active?: boolean
-  sessionId?: string
-}
+import { createPanels } from './view.js'
 
 type Listener = () => void
-export interface Source {
-  id: string
-  order: number
-  subscribeWhen: 'always'
-  items: { getSnapshot(): readonly Item[], subscribe(fn: Listener): () => void }
-  onActivate(id: string, context: Activation): void
-  keepMounted: { getSnapshot(): boolean, subscribe(fn: Listener): () => void }
-  renderOverlay(overlay: Overlay): React.ReactNode
-}
 
 function supported(p: PendingQuestion) {
   return (p.kind === 'question' || p.kind === 'plan-review')
@@ -60,7 +36,7 @@ interface Entry { id: string, title: string, timestamp: number }
 export function createSource(ctx: Context, drafts: Drafts) {
   let nextId = 0
   let disposed = false
-  let snapshot: Item[] = []
+  let snapshot: ActivityItem[] = []
   const listeners = new Set<Listener>()
   const known = new WeakMap<PendingQuestion, Entry>()
   const visible = new Map<string, PendingQuestion>()
@@ -78,7 +54,7 @@ export function createSource(ctx: Context, drafts: Drafts) {
       const t = ctx.locale.bind(NS)
       const names = ctx.sessions.list.getSnapshot().byId
       const now = Date.now()
-      snapshot = Array.from(visible, ([id, p]): Item => {
+      snapshot = Array.from(visible, ([id, p]): ActivityItem => {
         const entry = known.get(p)!
         const kindLabel = t(p.kind === 'plan-review' ? 'planTag' : 'questionTag')
         const title = entry.title || kindLabel
@@ -162,7 +138,7 @@ export function createSource(ctx: Context, drafts: Drafts) {
     }
   }
 
-  const source: Source = {
+  const source: ActivitySource = {
     id: NS, order: 10, subscribeWhen: 'always',
     keepMounted: panels.keepMounted,
     renderOverlay: panels.renderOverlay,

@@ -4,24 +4,14 @@ import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { StateDot } from '@deepseek-ai/dsh-client-ui-primitives'
 import { KnobRow, KnobsPanel } from '@miorin/dsh-plugin-knobs-ui'
+import { connectActivityHub, supportsConditionalSources } from '@miorin/dsh-activity-bus'
 import { LABELS, NS } from './locale.js'
-import { createSource, type Source } from './source.js'
+import { createSource } from './source.js'
 import { createDrafts } from './draft.js'
 
 export const inject = ['locale', 'slots', 'sessions', 'uiSession', 'uiWorkspace']
-const HUB = 'sidebarActivityHub'
 const CONFIG = 'plugins.bundle.config'
 const PACKAGE = `@miorin/${NS}`
-
-interface ConditionalHub {
-  version: 1
-  registerConditionalSource(source: Source, suppressedBy: readonly string[]): () => void
-}
-
-function supportsConditions(value: unknown): value is ConditionalHub {
-  return typeof value === 'object' && value !== null && 'version' in value && value.version === 1
-    && 'registerConditionalSource' in value && typeof value.registerConditionalSource === 'function'
-}
 
 export function apply(ctx: Context) {
   ctx.effect(() => ctx.locale.register(NS, LABELS), `${NS}: locale`)
@@ -45,13 +35,14 @@ export function apply(ctx: Context) {
     return () => { disposed = true; notice() }
   }, `${NS}: detail notice`)
 
-  ctx.inject([HUB] as never, (scope: Context) => {
-    const hub: unknown = scope.get(HUB as never)
-    scope.effect(() => {
-      if (!supportsConditions(hub)) {
-        notice('upgrade')
-        return () => notice('enable')
-      }
+  connectActivityHub(ctx, {
+    guard: supportsConditionalSources,
+    label: `${NS}: conditional activity source`,
+    onIncompatible: () => {
+      notice('upgrade')
+      return () => notice('enable')
+    },
+    onConnected: hub => {
       const feed = createSource(ctx, drafts)
       let unregister: () => void
       try {
@@ -66,6 +57,6 @@ export function apply(ctx: Context) {
         unregister()
         notice('enable')
       }
-    }, `${NS}: conditional activity source`)
+    },
   })
 }

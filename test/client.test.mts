@@ -92,6 +92,7 @@ function fixture(t) {
   }
   const hub = {
     version: 1,
+    surface: createObservableSource({ wide: true, popoverOpen: false, dialogOpen: false, listVisible: true }),
     registerSource() { assert.fail('legacy registration could duplicate requests') },
     registerConditionalSource(src, blockers) {
       assert.deepEqual(blockers, ['dsh-approval-inbox'])
@@ -291,6 +292,8 @@ test('failed registration cannot strand a subscription created by the hub', t =>
   f.publish(q)
   assert.throws(() => f.connect({
     version: 1,
+    surface: createObservableSource({ wide: true, popoverOpen: false, dialogOpen: false, listVisible: true }),
+    registerSource() { assert.fail('legacy registration could duplicate requests') },
     registerConditionalSource(source) {
       source.items.subscribe(() => {})
       throw new Error('duplicate source')
